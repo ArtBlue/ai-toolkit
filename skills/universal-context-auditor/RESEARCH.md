@@ -80,8 +80,8 @@ This skill synthesizes findings across:
 
 | Research Area | Audit Criteria |
 |---------------|----------------|
-| Attention distribution (Liu et al.) | Primacy zone optimization (first 2K tokens) |
-| Prompt caching (Anthropic) | Static content, <2K threshold, cache efficiency scoring |
+| Attention distribution (Liu et al.) | Critical rules near the top of the file |
+| Prompt caching (Anthropic) | Stable content, a size budget enforced by a test |
 | Code generation fidelity (Microsoft) | Correctness Guards for version-specific syntax |
 | Context utilization (UC Berkeley) | Discovery-first architecture, signal-to-noise |
 | WET principle (from implications) | Fidelity > DRY scoring |
