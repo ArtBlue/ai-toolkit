@@ -65,7 +65,7 @@ docker-compose up
 **Token count:** ~1,100 tokens (estimated)
 **Estimated scores:**
 - Fidelity: 38/100 (extremely generic advice)
-- Cache Efficiency: 65/100 (under 2K but file tree bloat)
+- Stability and Size: 65/100 (file tree bloat)
 - Attention Architecture: 25/100 (no structure)
 - Task Success Rate: 32/100 (lacks actionable guidance)
 - **Overall: 40/100**
@@ -455,7 +455,7 @@ go build -o bin/server cmd/server/main.go
 **Token count:** ~1,980 tokens (estimated)
 **Projected scores:**
 - Fidelity: 90/100 (concrete patterns, anti-patterns, code examples)
-- Cache Efficiency: 88/100 (under 2K, all static)
+- Stability and Size: 88/100 (all static)
 - Attention Architecture: 88/100 (XML primacy, clear sections)
 - Task Success Rate: 93/100 (specific, actionable, proven patterns)
 - **Overall: 90/100**
@@ -536,7 +536,7 @@ go build -o bin/server cmd/server/main.go
 - Interfaces average 1.8 methods (defined at usage site)
 
 **Cost savings:**
-- Cache hit rate: 12% → 85% (static content, under 2K)
+- Stays the same between sessions, so it is read from cache on every turn
 - Production goroutine leak incidents: 3/month → 0/month
 - Error handling bugs: 18/month → 1/month
 - Interface refactoring cycles: Common → Rare

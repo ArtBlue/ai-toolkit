@@ -68,7 +68,7 @@ python manage.py test
 **Token count:** ~1,450 tokens (estimated)
 **Estimated scores:**
 - Fidelity: 48/100 (vague commands, critical syntax buried)
-- Cache Efficiency: 75/100 (under 2K, but has discoverable content)
+- Stability and Size: 75/100 (but has discoverable content)
 - Attention Architecture: 35/100 (no primacy zone optimization)
 - Task Success Rate: 40/100 (lacks specificity)
 - **Overall: 50/100**
@@ -90,7 +90,7 @@ python manage.py test
 3. **Vague Commands**
    - "Write good tests" - no specifics
    - "Follow Django best practices" - too generic
-   - "Be thorough with error handling" - triggers tool loops
+   - "Be thorough with error handling" - no testable instruction
 
 4. **No XML Encapsulation**
    - Critical rules not structurally separated
@@ -193,7 +193,7 @@ python manage.py makemigrations --check --dry-run
 **Token count:** ~1,680 tokens (estimated)
 **Projected scores:**
 - Fidelity: 88/100 (XML guards, specific examples)
-- Cache Efficiency: 80/100 (under 2K, minimal dynamic content)
+- Stability and Size: 80/100 (minimal dynamic content)
 - Attention Architecture: 85/100 (primacy zone optimized)
 - Task Success Rate: 90/100 (specific, actionable guidance)
 - **Overall: 86/100**
@@ -260,6 +260,6 @@ python manage.py makemigrations --check --dry-run
 - Generated code includes `select_related()` proactively
 
 **Cost savings:**
-- Cache hit rate: 15% → 82% (2K token threshold + static content)
+- Stays the same between sessions, so it is read from cache on every turn
 - Average tokens per session: 2,400 → 1,900 (better scoped responses)
 - Developer correction time: ~4 min/issue → ~30 sec/issue

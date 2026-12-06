@@ -67,7 +67,7 @@ Make sure everything passes.
 **Token count:** ~1,280 tokens (estimated)
 **Estimated scores:**
 - Fidelity: 42/100 (extremely vague, no concrete examples)
-- Cache Efficiency: 70/100 (under 2K, but file tree bloat)
+- Stability and Size: 70/100 (but file tree bloat)
 - Attention Architecture: 30/100 (no structure, random order)
 - Task Success Rate: 35/100 (lacks actionable guidance)
 - **Overall: 44/100**
@@ -80,7 +80,7 @@ Make sure everything passes.
    - "Write TypeScript properly" - no specifics
    - "Use modern React patterns" - which ones?
    - "Make components accessible" - how?
-   - These trigger thoroughness loops or ignored entirely
+   - These give no testable instruction, so they are over-applied or ignored
 
 2. **Missing Correctness Guards**
    - React 19 ref forwarding mentioned but not emphasized
@@ -339,7 +339,7 @@ setItems([...items, 4]);
 **Token count:** ~1,920 tokens (estimated)
 **Projected scores:**
 - Fidelity: 92/100 (concrete examples, anti-patterns shown)
-- Cache Efficiency: 85/100 (under 2K, all static content)
+- Stability and Size: 85/100 (all static content)
 - Attention Architecture: 90/100 (XML primacy, clear hierarchy)
 - Task Success Rate: 94/100 (actionable, specific guidance)
 - **Overall: 90/100**
@@ -420,7 +420,7 @@ setItems([...items, 4]);
 - Components accessible by default (keyboard + screen reader tested)
 
 **Cost savings:**
-- Cache hit rate: 18% → 88% (static content, under 2K tokens)
+- Stays the same between sessions, so it is read from cache on every turn
 - Rework rate: 3.2 iterations/component → 1.1 iterations/component
 - Accessibility bugs: 12/month → 0/month (enforced in tests)
 - Build failures: 8% → <1% (TypeScript strict mode + concrete examples)

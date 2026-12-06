@@ -54,7 +54,7 @@ cargo test
 **Token count:** ~950 tokens (estimated)
 **Estimated scores:**
 - Fidelity: 35/100 (extremely vague, no specifics)
-- Cache Efficiency: 60/100 (under 2K but wasteful structure)
+- Stability and Size: 60/100 (wasteful structure)
 - Attention Architecture: 22/100 (no organization)
 - Task Success Rate: 28/100 (no actionable guidance)
 - **Overall: 36/100**
@@ -570,7 +570,7 @@ cargo sqlx prepare              # Cache query metadata for CI
 **Token count:** ~1,995 tokens (estimated)
 **Projected scores:**
 - Fidelity: 94/100 (exhaustive async patterns, ownership clarity)
-- Cache Efficiency: 90/100 (just under 2K, all static)
+- Stability and Size: 90/100 (all static)
 - Attention Architecture: 92/100 (XML primacy, logical flow)
 - Task Success Rate: 96/100 (prevents common Rust + async mistakes)
 - **Overall: 93/100**
@@ -652,7 +652,7 @@ cargo sqlx prepare              # Cache query metadata for CI
 - <1% `.unwrap()` usage (explicit error handling)
 
 **Cost savings:**
-- Cache hit rate: 8% → 87% (static content, <2K tokens)
+- Stays the same between sessions, so it is read from cache on every turn
 - Runtime blocking incidents: 12/month → 0/month
 - Type-related database bugs: 8/month → 0/month (sqlx::query!)
 - Refactoring for Send bounds: Common → Rare (explicit from start)

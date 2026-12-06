@@ -1,6 +1,6 @@
 ---
 name: universal-context-auditor
-description: Universal AI config context auditor (CLAUDE.md, .cursorrules, etc.) based on 25+ primary sources. Optimizes fidelity × cache efficiency for any tech stack. No setup required - works with your existing files.
+description: Universal AI config context auditor (CLAUDE.md, .cursorrules, etc.). Judges whether an agent will reliably follow the file (placement, clarity, contradictions, what belongs inline) and whether it stays stable and inside a size budget you set. Works for code repos and for non-code agent manuals. No setup required.
 ---
 
 # Universal Context Auditor
@@ -27,7 +27,7 @@ This skill audits **structure and cognitive architecture**, not content specific
 
 ## Core Principle
 
-**Prioritize fidelity over aesthetics.** A verbose, redundant config that is 90% cached and 100% accurate is superior to a "clean" compressed config. The goal is not minimal tokens—it's maximal task success rate.
+**Prioritize fidelity over aesthetics.** A verbose, redundant config that is 90% cached and 100% accurate is superior to a "clean" compressed config. The goal is not minimal tokens, it's maximal task success rate.
 
 ## The Audit Criteria
 
@@ -37,20 +37,27 @@ When auditing a file, evaluate against these four priorities:
 
 Will the AI reliably follow these rules?
 
-- ✅ **Critical constraints in primacy zone** - First 2,000 tokens exploit the Primacy Effect (Liu et al., 2024 - "Lost in the Middle")
-- ✅ **XML encapsulation for Claude** - Wrapping rules in `<architecture_rules>`, `<correctness_guards>` creates structural boundaries preventing context bleeding (Anthropic-optimized)
+- ✅ **Critical constraints near the top** - Models use the start and end of a long context more reliably than the middle (Liu et al., 2024, "Lost in the Middle"). The paper gives no fixed token cut-off; put the rules that must never be missed first.
+- ✅ **Clear boundaries between kinds of content** - Anthropic's prompting guidance recommends XML tags to separate instructions from reference material. Optional: consistent Markdown headings also work; what matters is one scheme, used consistently.
 - ✅ **Correctness Guards present** - Version-specific syntax examples prevent hallucination to training data
 - ❌ **Avoid indirection layers** - External references land in weak attention zone (middle of context)
-- ❌ **No vague commands** - "Be thorough" triggers infinite tool loops (Thoroughness Anti-Pattern)
+- ❌ **No vague or blanket commands** - "Be thorough" or "ALWAYS check everything" gives the model nothing it can test, and Anthropic's guidance for recent Claude models notes that emphatic blanket instructions tend to be over-applied. Say the concrete action and when it applies.
 
-### 2. **Cache Efficiency** (Priority 2)
+### 2. **Stability and Size** (Priority 2)
 
-Will this stay static and cacheable?
+Will this stay stable, and is its size justified?
 
-- ✅ **Layer 1 (Anchor) is stable** - System prompt content should be prefix-anchored and rarely change
-- ✅ **Under 2,000 tokens for cache activation** - This is the threshold for Anthropic's prompt caching, not a compression target
-- ❌ **Frequent churn invalidates cache** - Don't put session-specific or rapidly-changing data in config files
-- ❌ **Dynamic references break caching** - Importing frequently-updated files kills cache benefits
+How caching actually works: Anthropic's prompt caching stores a prefix of the request. There is a
+**minimum** length below which nothing is cached (on the order of a thousand tokens, varying by
+model) and **no small maximum**: a 10,000-token config caches as well as a 1,500-token one. Tools
+such as Claude Code cache the whole system prompt, config files included, so a cached config is read
+at a fraction of the normal input price on every turn. **Size is therefore not a caching problem.**
+It is still a cost and an attention problem, which is why the file should carry a budget.
+
+- ✅ **Stable content** - Content that changes between sessions is written to the cache again; keep session-specific or fast-changing data out of config files
+- ✅ **A size budget you set and enforce** - Pick a byte or token limit for each config file and have a test (a pre-commit check, a CI step, an editor hook) fail when it is exceeded, so the file is trimmed at the moment it grows, by the person or agent who grew it
+- ✅ **Detail lives where it is used** - Material needed only when touching one area moves to a file in that area, with a one-line pointer left behind
+- ❌ **Dynamic imports of fast-changing files** - Pulling a frequently-updated file into the config re-writes the cache every time it changes
 
 ### 3. **Attention Architecture** (Priority 3)
 
@@ -58,7 +65,7 @@ Where do instructions land in the context hierarchy?
 
 **The Stratified Stack:**
 
-- **Layer 1 (Anchor / System Prompt):** Identity, safety rails, core project standards → CLAUDE\.md (primacy zone)
+- **Layer 1 (Anchor / System Prompt):** Identity, safety rails, core project standards → CLAUDE\.md (top of the file)
 - **Layer 2 (Skills):** Specialized procedures invoked occasionally (e.g., "Security Audit", release workflow) → .claude/skills/ (dynamic injection)
 - **Layer 3 (MCP Tools):** Live data connections (Jira, GitHub) → Tool outputs (filtered/distilled)
 - **Layer 4 (Use-Time Prompts):** Ad-hoc session-specific instructions → User messages (recency bias)
@@ -103,7 +110,7 @@ Workflow boundaries: what the AI must never do and must always do before marking
 Structure for the Primacy Effect:
 
 ```
-[TOP - First 2,000 tokens]
+[TOP - what must never be missed]
 - Identity & agent constraints
 - Architecture rules (non-negotiable)
 - Correctness Guards (version-specific syntax)
@@ -127,7 +134,7 @@ Test before extracting to skills:
 - ✅ **DO extract:** Specialized procedures invoked occasionally (release workflow, security audit)
 - **Test:** "Will this be read on 50%+ of turns?" → Keep inline
 
-**Why:** Indirection layers break caching, land instructions in weak attention zone, and cause "instruction fatigue."
+**Why:** Material needed on most turns should not depend on the model choosing to open another file.
 
 ### 4. **Correctness Guards Over Links**
 
@@ -154,7 +161,7 @@ Key principles:
 
 - Verbose, redundant configs are GOOD if fully cached
 - "Write Everything Twice" (WET) prevents attention decay
-- A well-cached 2,000-token config > a compressed 800-token "clean" config
+- A clear, stable config that is larger > a compressed "clean" one the model misreads
 - If clean code habits make AI dumber, they're technical debt
 
 ### 6. **Discovery-First Architecture**
@@ -195,7 +202,7 @@ Audit all CLAUDE\.md files in the repository (root + nested in subfolders). Use 
 - User mentions "nested" or "subfolder" CLAUDE\.md files
 - User asks about combined token budget
 
-**Combined Token Budget:** All CLAUDE\.md files together must stay under 2,000 tokens for optimal caching.
+**Combined Budget:** Set a size budget for all CLAUDE\.md files together and for each file, and enforce it with a test. There is no universal number: a small library may need 1,500 tokens, an agent's operating manual 12,000.
 
 ## Expected Workflow
 
@@ -211,8 +218,8 @@ Provide:
 
 - **Token count** (estimate: ~4 chars per token for English)
 - **Fidelity Score** (1-100): Will AI reliably follow rules?
-- **Cache Efficiency** (1-100): Is it static and under 2,000 tokens?
-- **Attention Architecture** (1-100): Are critical rules in primacy zone?
+- **Stability and Size** (1-100): Is it stable, inside its budget, and is every section worth its size?
+- **Attention Architecture** (1-100): Are critical rules near the top?
 - **Task Success Projection** (1-100): Will this reduce errors?
 - **Overall Score** (average of above)
 
@@ -236,21 +243,21 @@ Provide:
 
 - **Per-file token counts** (estimate)
 - **Combined total tokens** (all files)
-- **Budget status**: ✅ Under 2,000 tokens OR ⚠️ Exceeds threshold
+- **Budget status**: ✅ Inside the budget the project set OR ⚠️ Over it (or ⚠️ no budget set)
 - **Hierarchy check**: Do nested files extend or contradict root?
 - **Redundancy check**: Flag excessive duplication (not beneficial WET)
 - **Individual scores** for each file
 - **Aggregate recommendations**
 
-### Identify Issues — Single-File
+### Identify Issues: Single-File
 
 **Anti-Patterns to Flag:**
 
 - Frequently-used material extracted to skills (breaks caching)
 - Critical rules buried mid-file (lost in the middle)
-- No XML encapsulation for Claude (context bleeding)
+- No consistent boundaries between rules and reference material
 - Missing Correctness Guards (version hallucination risk)
-- Vague commands like "be thorough" (tool loop trigger)
+- Vague or blanket commands like "be thorough" (nothing testable, tends to be over-applied)
 - Over-compression sacrificing fidelity (Clean Code Tax)
 - File structure ASCII art (discoverable via exploration)
 - Documenting patterns instead of referencing examples
@@ -260,8 +267,8 @@ Provide:
 **Good Patterns to Recognize:**
 
 - Verbose, redundant critical rules (WET is good)
-- Static, prefix-anchored content <2,000 tokens
-- XML-wrapped guardrails for Claude
+- Stable content inside a budget that a test enforces
+- Guardrails set apart (XML tags or consistent headings)
 - Version-specific syntax examples inline
 - Frequently-used reference material kept inline
 - "Reference existing patterns" guidance over full documentation
@@ -270,11 +277,11 @@ Provide:
 - Examples from the actual project tech stack
 - Token efficiency through discovery-first approach
 
-### Identify Issues — Repo-Wide (Additional)
+### Identify Issues: Repo-Wide (Additional)
 
 **Additional Anti-Patterns for Multi-File:**
 
-- **Combined budget exceeded**: Total >2,000 tokens across all files
+- **Combined budget exceeded**: total over the budget the project set, or no budget at all
 - **Contradictory rules**: Child file overrides parent constraints
 - **Wasteful duplication**: Entire sections copy-pasted (not beneficial redundancy)
 - **Hierarchy violations**: Child files redefine core architecture/identity
@@ -286,14 +293,14 @@ Provide:
 - **Nested files (~100-300 tokens each)**: Package/domain-specific extensions
 - **Clear hierarchy**: Child extends parent, doesn't contradict
 - **Targeted redundancy**: Critical rules repeated where needed (WET)
-- **Combined total <2,000 tokens**: Maintains cache efficiency
+- **Combined total inside its budget**, with a test that enforces it
 
 ### Propose Refactored Version
 
 **Single-File Structure:**
 
 1. **Summary of changes** with justification
-2. **Before/After token counts**
+2. **Before/After sizes** (bytes and estimated tokens)
 3. **Projected improvement in metrics**
 4. **Refactored content** (if significant changes needed)
 
@@ -304,16 +311,16 @@ Provide:
 3. **Hierarchy Report**: Parent-child relationships, conflicts
 4. **Redundancy Map**: Beneficial vs wasteful duplication
 5. **Recommendations**: Which files to trim, what to consolidate
-6. **Projected Outcomes**: Before/After total tokens, cache efficiency
+6. **Projected Outcomes**: Before/After total size against the budget
 
 **Critical:** Don't optimize for "looks clean to humans" - optimize for "AI follows rules and stays cached."
 
-**Token Budget Strategy (Repo-Wide):**
+**Size Budget Strategy (Repo-Wide):**
 
-- Root CLAUDE\.md: ~1,200-1,500 tokens (core rules, architecture, identity)
-- Package-level nested files: ~100-300 tokens each (domain-specific extensions)
-- Combined total: <2,000 tokens for cache activation
-- Headroom target: 30-40% under threshold for future growth
+- Root CLAUDE\.md: core rules, architecture, identity; its budget set from what every session needs
+- Package-level nested files: small, domain-specific extensions
+- A test enforces each budget at commit time, so growth is handled when it happens
+- Headroom: set the budget a little above today's size after a trim, so it cannot drift back up
 
 ## Final Checklist
 
@@ -322,24 +329,24 @@ Provide:
 Before finalizing recommendations:
 
 - [ ] Fidelity > Token count (verbose is OK if cached)
-- [ ] Critical rules in first 2,000 tokens (primacy zone)
-- [ ] XML encapsulation for Claude (structural boundaries)
+- [ ] Critical rules near the top
+- [ ] Clear, consistent boundaries between kinds of content
 - [ ] Correctness Guards for version-specific syntax
 - [ ] No extraction of frequently-used reference material
-- [ ] Static content for cache efficiency
+- [ ] Stable content, inside a size budget a test enforces
 - [ ] WET over DRY (redundancy is good for LLMs)
 
 ### Repo-Wide Mode
 
 Additional checks:
 
-- [ ] Combined token budget <2,000 tokens
+- [ ] Combined size inside the budget the project set
 - [ ] No contradictory rules between parent/child files
 - [ ] Clear hierarchy (child extends, doesn't override)
 - [ ] Beneficial redundancy only (not wasteful duplication)
 - [ ] Nested files focused on domain-specific extensions
-- [ ] Root file contains core architecture/identity (~1,200-1,500 tokens)
-- [ ] Package files are lightweight supplements (~100-300 tokens each)
+- [ ] Root file contains core architecture/identity
+- [ ] Package files are lightweight supplements
 
 ## Research Foundation
 
@@ -444,7 +451,7 @@ Follow existing structures:
 ## Error Handling
 
 - Use error boundaries for all async data-fetching components
-- Return `Result<T, E>` types for fallible operations — do NOT swallow errors with empty catch blocks
+- Return `Result<T, E>` types for fallible operations; do NOT swallow errors with empty catch blocks
 
 ## Testing Requirements
 
@@ -457,14 +464,14 @@ Follow existing structures:
 ```
 
 **Improvements:**
-- ✅ XML encapsulation for critical rules
-- ✅ Version-specific syntax in Correctness Guards (primacy zone)
+- ✅ Critical rules set apart in tags
+- ✅ Version-specific syntax in Correctness Guards, near the top
 - ✅ Removed discoverable file tree (reduces noise)
 - ✅ Replaced vague "be thorough" with specific requirements
 - ✅ Added concrete examples with file references
 - ✅ Moved from generic to specific ("modern patterns" → actual syntax)
 
-**Token count:** ~70 → ~236 tokens (intentionally larger — the "after" adds fidelity, not compression; see Core Principle)
+**Token count:** ~70 → ~236 tokens (intentionally larger: the "after" adds fidelity, not compression; see Core Principle)
 
 ## Usage
 

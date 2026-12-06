@@ -104,7 +104,7 @@ Based on 25+ primary sources including:
 ### 3. Scores Four Dimensions
 
 - **Fidelity** - Will AI reliably follow your rules?
-- **Cache Efficiency** - Is content static and under 2K tokens?
+- **Stability and Size** - Is content stable and inside the size budget you set?
 - **Attention Architecture** - Are critical rules in primacy zone?
 - **Task Success Rate** - Does structure reduce errors?
 
@@ -141,11 +141,11 @@ Don't document what AI can discover via Glob/Grep/Read. Document non-obvious con
 
 ### 4. Primacy Zone Optimization
 
-First 2,000 tokens have highest attention weight. Put critical rules there.
+Models use the start of a long context more reliably than the middle. Put critical rules near the top.
 
 ### 5. Cache = Speed + Cost Savings
 
-Content under 2,000 tokens gets cached by Anthropic. Keep config static and under threshold.
+Anthropic caches a prompt prefix above a minimum length (about a thousand tokens, varying by model), with no small maximum, and tools like Claude Code cache the whole config. Size is not a caching problem; keep the config stable, and give it a size budget a test enforces for cost and attention.
 
 ## Common Improvements Suggested
 
@@ -289,7 +289,7 @@ For monorepos or projects with nested CLAUDE\.md files:
 ```
 
 **Validates:**
-- Combined token budget (<2,000 tokens total)
+- Combined size inside the budget you set
 - Hierarchy (child extends parent, doesn't contradict)
 - Redundancy (beneficial WET vs wasteful duplication)
 
@@ -342,7 +342,7 @@ Yes! While examples use CLAUDE\.md, the principles apply to any AI configuration
 Sometimes! If your file is over-compressed at the cost of fidelity, yes. But:
 - Token efficiency through discovery-first approach often reduces size
 - When it does add tokens, it's beneficial redundancy (WET principle)
-- A 2,000-token config at 90% cache rate is cheaper than a 1,000-token config at 0% cache rate
+- A stable config read from cache every turn costs a fraction of its size in fresh input, so clarity beats compression
 
 ### Does this work for GPT/Gemini, or just Claude?
 
@@ -354,7 +354,7 @@ Sometimes! If your file is over-compressed at the cost of fidelity, yes. But:
 
 **Claude-specific optimizations:**
 - XML encapsulation (Claude)
-- 2K token caching threshold (Anthropic)
+- Prompt caching: minimum cacheable length and prefix stability (Anthropic)
 
 For GPT/Gemini, the skill will recommend Markdown hierarchy instead of XML.
 
