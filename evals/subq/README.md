@@ -23,12 +23,12 @@ The corpus was a private markdown knowledge base of operating rules and procedur
 
 **Finding contradictions between rule files, one request, no tools, about 555K tokens:**
 
-| Model | Real problems | False claims | Time | Cost at API price |
+| Model | Real problems | False claims | Time | Cost at list price, one request, no caching |
 |---|---|---|---|---|
 | SubQ Savant 1.4, high effort | 12 | 0 | 9 min | $0.11 |
-| Claude Haiku 5.5 | 14 | 7 | 4 min | $0.19 |
-| Claude Sonnet 5.5, high effort | 26 | 4 | 7 min | about $3.60 uncached |
-| Claude Sonnet 5.5, no thinking | 2 | 33 | 71 s | $3.31 |
+| Claude Haiku 5.5 | 14 | 7 | 4 min | $0.55 |
+| Claude Sonnet 5.5, high effort | 26 | 4 | 7 min | $2.28 |
+| Claude Sonnet 5.5, no thinking | 2 | 33 | 71 s | $1.71 |
 
 **Checking whether ~1,500 journal entries were actually carried into the files they named, about 1.9M tokens:** SubQ returned nothing in two runs ($0.43). A Claude Opus 5.5 agent that searched the files with tools found 5, all real, in 5 minutes.
 
